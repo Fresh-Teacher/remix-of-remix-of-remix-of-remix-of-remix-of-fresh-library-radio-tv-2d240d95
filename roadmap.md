@@ -61,3 +61,7 @@
 - [x] Load Cloudflare prebaked covers first; generate missing accessible PDF covers lazily.
 - [x] Use verified Google-file formats in native reading and named downloads; keep source backup.
 - [x] Verify focused and full tests, running document cards, reader, and download paths.
+
+# Offline library document audit
+- [x] Add read-only resumable Cloudflare/upstream scan and CSV/JSON classifications.
+- [ ] Verify inventory coverage, retry safety, report generation and a small live scan.
