@@ -27,6 +27,7 @@ interface PdfPage {
 interface PdfDocument {
   numPages?: number;
   getPage: (page: number) => Promise<PdfPage>;
+  getPermissions?: () => Promise<number[] | null>;
   destroy?: () => void;
 }
 
@@ -35,7 +36,7 @@ interface PdfJsLib {
   getDocument: (options: { url: string; disableAutoFetch?: boolean; disableStream?: boolean; rangeChunkSize?: number }) => { promise: Promise<PdfDocument> };
 }
 
-async function ensurePdfJs(): Promise<PdfJsLib> {
+export async function ensurePdfJs(): Promise<PdfJsLib> {
   if (!loading) {
     loading = loadScript('/resource-source/js/pdf.min.js').then(() => {
       const lib = (window as unknown as { pdfjsLib?: PdfJsLib }).pdfjsLib;

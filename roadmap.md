@@ -70,3 +70,9 @@
 - [ ] Add the 329 verified public PDFs to existing class and subject shelves without replacing catalogs.
 - [ ] Support native PDF covers, reading and named downloads with a narrowly allowed public endpoint.
 - [ ] Verify catalog placement, search, reader, downloads and build checks.
+
+# Document printing
+- [x] Replace the document detail Open original action with Print, preserving Download and Share.
+- [x] Prepare every PDF page in a document-only print preview; explain unsupported formats and honour PDF printing restrictions.
+- [x] Verify focused tests and a real four-page Exodus PDF on desktop, plus the phone action layout.
+- [x] Confirm full regression tests (866 passed, 4 skipped), six focused printing checks, final build checks and four-page printed output.
