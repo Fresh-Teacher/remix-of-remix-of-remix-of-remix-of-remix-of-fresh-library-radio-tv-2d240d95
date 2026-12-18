@@ -1,3 +1,4 @@
+import { responseDocumentExtension } from '@/lib/document-delivery-format';
 import { readerIsReady, readerReadyScript } from '@/lib/reader-readiness';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, Maximize, Minimize, RotateCcw, Rows3 } from 'lucide-react';
@@ -34,7 +35,7 @@ export function DocumentViewer({ item }: { item: ResourceRecord }) {
     void fetch(librarySource, { method: 'HEAD', signal: controller.signal }).then(response => {
       if (!response.ok) throw new Error('Library source unavailable');
       const filename = dispositionFilename(response.headers.get('content-disposition')) ?? '';
-      const extension = documentExtension(`https://library.invalid/${encodeURIComponent(filename)}`);
+      const extension = responseDocumentExtension(response.headers) || documentExtension(`https://library.invalid/${encodeURIComponent(filename)}`);
       const next = response.headers.get('content-type')?.split(';')[0] === 'application/pdf'
         ? { kind: 'pdf' as const, src: librarySource }
         : { kind: 'download' as const, format: extension.toUpperCase() || 'Original' };
@@ -101,7 +102,7 @@ export function DocumentViewer({ item }: { item: ResourceRecord }) {
       if (!ownsSource(event.source)) return;
       const data = event.data as { type?: unknown; url?: unknown };
       if (data?.type !== 'sharebility:download' || data.url !== downloadSource) return;
-      void downloadFile(item.pdfUrl).then(saved => {
+      void downloadFile(item.pdfUrl, true, resourceTitle(item)).then(saved => {
         if (saved) toast.success('Download started');
         else {
           window.open(item.pdfUrl, '_blank', 'noopener,noreferrer');

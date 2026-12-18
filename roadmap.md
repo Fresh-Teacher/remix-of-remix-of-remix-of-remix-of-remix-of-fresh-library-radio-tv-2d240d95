@@ -56,3 +56,8 @@
 
 - [x] Bring in movie autoplay with muted fallback, speed and quality menus, scrolling card-row arrows and widescreen lesson thumbnails.
 - [x] Point the sync workflow at Fresh-Teacher/garden-paths-atlas.
+
+# Native documents and PDF covers
+- [ ] Load Cloudflare prebaked covers first; generate missing accessible PDF covers lazily.
+- [ ] Use verified Google-file formats in native reading and named downloads; keep source backup.
+- [ ] Verify focused and full tests, running document cards, reader, and download paths.

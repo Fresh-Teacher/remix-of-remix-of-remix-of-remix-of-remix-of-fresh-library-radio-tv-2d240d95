@@ -1,3 +1,4 @@
+import { storedDocumentExtension } from './document-delivery-format';
 import { googleDocument } from './google-documents';
 import { isLibraryDownloadLink } from './library-download-links';
 
@@ -49,7 +50,7 @@ export function isDocumentFile(url: string) {
 
 /** Provider-aware display/filter type, separate from downloadable file extensions. */
 export function documentTypeLabel(url: string) {
-  return googleDocument(url) ? 'Google Drive' : documentExtension(url).toUpperCase() || 'FILE';
+  return (storedDocumentExtension(url) || documentExtension(url)).toUpperCase() || 'FILE';
 }
 
 /** Marker the thumbnail pipeline stamps on records whose source file returned 404. */

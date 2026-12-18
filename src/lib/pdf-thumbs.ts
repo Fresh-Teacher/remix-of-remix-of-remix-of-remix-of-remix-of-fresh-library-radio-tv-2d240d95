@@ -1,3 +1,6 @@
+import { cloudflarePdfThumbnailUrl } from './document-covers';
+import { googleDocument } from './google-documents';
+import { storedDocumentExtension } from './document-delivery-format';
 import { testDocumentPreviewUrl } from './test-document-proxy';
 import { resolveDocumentUrl } from './cloudflare-documents';
 // Renders first-page thumbnails for remote PDFs using the pdf.js copy that
@@ -65,7 +68,14 @@ const pageCounts = new Map<string, number>();
 
 export function pdfPageCount(url: string) { return pageCounts.get(url); }
 
-async function render(url: string): Promise<string | null> {
+async function render(url: string, skipStored: boolean): Promise<string | null> {
+  const prebaked = cloudflarePdfThumbnailUrl(url);
+  if (prebaked && !skipStored) {
+    try {
+      const response = await fetch(prebaked, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+      if (response.ok && response.headers.get('content-type')?.startsWith('image/')) return prebaked;
+    } catch { /* Missing stored cover: render the first page below. */ }
+  }
   const saved = await readThumbnail(url);
   if (saved) {
     if (saved.pages) pageCounts.set(url, saved.pages);
@@ -76,8 +86,9 @@ async function render(url: string): Promise<string | null> {
   await acquire();
   let doc: PdfDocument | undefined;
   try {
-    const lib = await ensurePdfJs();
     const deliveryUrl = await resolveDocumentUrl(url);
+    if (googleDocument(url) && (deliveryUrl === url || storedDocumentExtension(url) !== 'pdf')) return null;
+    const lib = await ensurePdfJs();
     doc = await lib.getDocument({ url: testDocumentPreviewUrl(deliveryUrl), disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536 }).promise;
     if (doc.numPages) pageCounts.set(url, doc.numPages);
     const page = await doc.getPage(1);
@@ -102,14 +113,15 @@ async function render(url: string): Promise<string | null> {
   }
 }
 
-export function pdfThumbnail(url: string): Promise<string | null> {
-  let cached = cache.get(url);
+export function pdfThumbnail(url: string, skipStored = false): Promise<string | null> {
+  const key = `${skipStored ? 'render:' : ''}${url}`;
+  let cached = cache.get(key);
   if (!cached) {
-    cached = render(url).then(result => {
-      if (!result) cache.delete(url);
+    cached = render(url, skipStored).then(result => {
+      if (!result) cache.delete(key);
       return result;
     });
-    cache.set(url, cached);
+    cache.set(key, cached);
   }
   return cached;
 }

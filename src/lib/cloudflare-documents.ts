@@ -1,3 +1,4 @@
+import { rememberDocumentFormat, forgetDocumentFormats } from './document-delivery-format';
 import { sha1 } from '@noble/hashes/legacy.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 
@@ -8,6 +9,15 @@ const SOURCE_HOSTS = new Set([
   'exoticnotes.com', 'raw.githubusercontent.com', 'sharebility.b-cdn.net', 'sharebility.net',
   'teacher.ac', 'www.asbatdigitallibrary.org', 'www.mukalele.net',
 ]);
+
+/** Public migrated objects only, never arbitrary R2 buckets or paths. */
+export function isStoredDocumentUrl(source: string) {
+  try {
+    const url = new URL(source);
+    return url.origin === PUBLIC_BASE && !url.username && !url.password && !url.port && !url.search && !url.hash
+      && /^\/docs\/[a-f0-9]{20}(?:\.(?:pdf|docx?|pptx?|xlsx?|rtf|zip|rar))?$/.test(url.pathname);
+  } catch { return false; }
+}
 
 function migratedSource(source: string) {
   try {
@@ -44,6 +54,7 @@ export async function resolveDocumentUrl(source: string, fetcher?: typeof fetch,
   const result = (async () => {
     try {
       const response = await (fetcher ?? fetch)(stored, { method: 'HEAD', redirect: 'follow', signal: controller.signal });
+      if (response.ok) rememberDocumentFormat(source, response.headers);
       return response.ok ? stored : source;
     } catch { return source; }
     finally { clearTimeout(timeout); }
@@ -57,4 +68,4 @@ export async function resolveDocumentUrl(source: string, fetcher?: typeof fetch,
 
 const checked = new Map<string, Promise<string>>();
 /** Forget earlier storage checks (tests, or after connectivity returns). */
-export function forgetDocumentChecks() { checked.clear(); }
+export function forgetDocumentChecks() { checked.clear(); forgetDocumentFormats(); }

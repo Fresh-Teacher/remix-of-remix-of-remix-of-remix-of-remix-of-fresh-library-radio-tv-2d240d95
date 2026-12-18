@@ -1,3 +1,4 @@
+import { isStoredDocumentUrl } from './cloudflare-documents';
 import { documentExtension, documentMimeType, isDocumentFile } from './document-formats';
 import { isLibraryDownloadLink } from './library-download-links';
 export { isLibraryDownloadLink } from './library-download-links';
@@ -36,7 +37,7 @@ export function testDocumentPreviewUrl(url: string) {
  * App wrappers name the saved file from the path, so a name hidden in the query is saved as ".bin".
  */
 export function testDocumentDownloadUrl(url: string, filename: string) {
-  if (!isPreviewProxyTarget(url)) return url;
+  if (!isPreviewProxyTarget(url) && !isStoredDocumentUrl(url)) return url;
   let name = filename.replace(/[\\/?#%\x00-\x1f]+/g, '-').replace(/^[.\s-]+/, '').trim();
   const extension = documentExtension(url);
   if (extension && !/\.[a-z0-9]{1,5}$/i.test(name)) name = `${name || 'document'}.${extension}`;
