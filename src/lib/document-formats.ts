@@ -1,6 +1,6 @@
 import { storedDocumentExtension } from './document-delivery-format';
 import { googleDocument } from './google-documents';
-import { isLibraryDownloadLink } from './library-download-links';
+import { isExodusPdfLink, isLibraryDownloadLink } from './library-download-links';
 
 // Compressed folders are listed alongside documents and open as downloads.
 export const archiveExtensions = ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'zipx'];
@@ -26,6 +26,7 @@ export function documentMimeType(filename: string) {
 }
 
 export function documentExtension(url: string) {
+  if (isExodusPdfLink(url)) return 'pdf';
   try {
     const parsed = new URL(url);
     if (!['https:', 'http:'].includes(parsed.protocol)) return '';

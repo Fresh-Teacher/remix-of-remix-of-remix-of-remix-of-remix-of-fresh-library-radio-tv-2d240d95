@@ -65,3 +65,8 @@
 # Offline library document audit
 - [x] Add read-only resumable Cloudflare/upstream scan and CSV/JSON classifications.
 - [ ] Verify inventory coverage, retry safety, report generation and a small live scan.
+
+# Exodus library integration
+- [ ] Add the 329 verified public PDFs to existing class and subject shelves without replacing catalogs.
+- [ ] Support native PDF covers, reading and named downloads with a narrowly allowed public endpoint.
+- [ ] Verify catalog placement, search, reader, downloads and build checks.
